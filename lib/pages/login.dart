@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'profile.dart';
+import 'catalog.dart';
 import 'register.dart';
 
 class LoginPage extends StatefulWidget {
@@ -28,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
 
   void _masuk() {
     if (_formKey.currentState!.validate()) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) {
@@ -36,7 +36,7 @@ class _LoginPageState extends State<LoginPage> {
             final name = _registeredEmail == email && _registeredName != null
                 ? _registeredName!
                 : _nameFromEmail(email);
-            return ProfilePage(email: email, name: name);
+            return CatalogPage(operatorName: name);
           },
         ),
       );
