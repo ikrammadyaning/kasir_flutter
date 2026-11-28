@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'pages/login.dart';
 
 void main() {
@@ -14,9 +15,7 @@ class AplikasiKasir extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Aplikasi Kasir',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3156D8)),
         useMaterial3: true,
       ),
       home: const LoginPage(),
