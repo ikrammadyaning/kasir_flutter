@@ -198,10 +198,19 @@ class _CartPageState extends State<CartPage> {
                                       color: product.color,
                                       borderRadius: BorderRadius.circular(13),
                                     ),
-                                    child: Icon(
-                                      product.icon,
-                                      color: _blue,
-                                      size: 28,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(13),
+                                      child: Image.asset(
+                                        product.imageAsset,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Icon(
+                                                  product.icon,
+                                                  color: _blue,
+                                                  size: 28,
+                                                ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 11),

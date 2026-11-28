@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import 'cart.dart';
 
 class Product {
-  const Product(this.name, this.category, this.price, this.icon, this.color);
+  const Product(
+    this.name,
+    this.category,
+    this.price,
+    this.icon,
+    this.color,
+    this.imageAsset,
+  );
 
   final String name;
   final String category;
   final int price;
   final IconData icon;
   final Color color;
+  final String imageAsset;
 }
 
 class CatalogPage extends StatefulWidget {
@@ -33,6 +41,7 @@ class _CatalogPageState extends State<CatalogPage> {
       22000,
       Icons.coffee,
       Color(0xFFF0EAF9),
+      'assets/products/kopi_susu_aren.png',
     ),
     Product(
       'Matcha Latte',
@@ -40,6 +49,7 @@ class _CatalogPageState extends State<CatalogPage> {
       26000,
       Icons.local_cafe,
       Color(0xFFE6F3E9),
+      'assets/products/matcha_latte.png',
     ),
     Product(
       'Cinnamon Roll',
@@ -47,6 +57,7 @@ class _CatalogPageState extends State<CatalogPage> {
       18000,
       Icons.bakery_dining,
       Color(0xFFFFF0DB),
+      'assets/products/cinnamon_roll.png',
     ),
     Product(
       'Nasi Goreng Kampung',
@@ -54,6 +65,7 @@ class _CatalogPageState extends State<CatalogPage> {
       28000,
       Icons.rice_bowl,
       Color(0xFFFFEADB),
+      'assets/products/nasi_goreng_kampung.png',
     ),
     Product(
       'Es Teh Lemon',
@@ -61,6 +73,7 @@ class _CatalogPageState extends State<CatalogPage> {
       15000,
       Icons.local_drink,
       Color(0xFFFFF4CE),
+      'assets/products/es_teh_lemon.png',
     ),
     Product(
       'Donat Cokelat',
@@ -68,6 +81,7 @@ class _CatalogPageState extends State<CatalogPage> {
       12000,
       Icons.donut_small,
       Color(0xFFF8E5E5),
+      'assets/products/donat_cokelat.png',
     ),
   ];
 
@@ -239,7 +253,17 @@ class _CatalogPageState extends State<CatalogPage> {
                               color: product.color,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(product.icon, size: 42, color: _blue),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.asset(
+                                product.imageAsset,
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Icon(product.icon, size: 42, color: _blue),
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
