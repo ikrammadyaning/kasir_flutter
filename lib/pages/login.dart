@@ -14,13 +14,30 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _registeredName;
+  String? _registeredEmail;
+
+  String _nameFromEmail(String email) {
+    final localPart = email.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ');
+    return localPart
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
+  }
 
   void _masuk() {
     if (_formKey.currentState!.validate()) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ProfilePage(email: _emailController.text.trim()),
+          builder: (_) {
+            final email = _emailController.text.trim();
+            final name = _registeredEmail == email && _registeredName != null
+                ? _registeredName!
+                : _nameFromEmail(email);
+            return ProfilePage(email: email, name: name);
+          },
         ),
       );
     }
@@ -36,11 +53,11 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F2),
+      backgroundColor: const Color(0xFFF5F6FA),
       appBar: AppBar(
         title: const Text('Login Kasir'),
         centerTitle: true,
-        backgroundColor: Colors.green,
+        backgroundColor: const Color(0xFF3156D8),
         foregroundColor: Colors.white,
       ),
       body: Center(
@@ -53,7 +70,11 @@ class _LoginPageState extends State<LoginPage> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
-                BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
+                ),
               ],
             ),
             child: Form(
@@ -81,8 +102,9 @@ class _LoginPageState extends State<LoginPage> {
                       prefixIcon: Icon(Icons.email_outlined),
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty ? 'Email tidak boleh kosong' : null,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Email tidak boleh kosong'
+                        : null,
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
@@ -97,7 +119,8 @@ class _LoginPageState extends State<LoginPage> {
                       if (value == null || value.isEmpty) {
                         return 'Password tidak boleh kosong';
                       }
-                      if (value.length < 6) return 'Password minimal 6 karakter';
+                      if (value.length < 6)
+                        return 'Password minimal 6 karakter';
                       return null;
                     },
                   ),
@@ -105,18 +128,31 @@ class _LoginPageState extends State<LoginPage> {
                   ElevatedButton(
                     onPressed: _masuk,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: const Color(0xFF3156D8),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: const Text('Masuk', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Masuk',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const RegisterPage()),
-                    ),
+                    onPressed: () async {
+                      final account = await Navigator.push<Map<String, String>>(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RegisterPage()),
+                      );
+                      if (!mounted || account == null) return;
+                      setState(() {
+                        _registeredName = account['name'];
+                        _registeredEmail = account['email'];
+                        _emailController.text = account['email'] ?? '';
+                      });
+                    },
                     child: const Text('Belum punya akun? Daftar'),
                   ),
                 ],

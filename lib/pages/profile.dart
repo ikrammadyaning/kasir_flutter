@@ -4,8 +4,9 @@ import 'catalog.dart';
 
 class ProfilePage extends StatelessWidget {
   final String email;
+  final String name;
 
-  const ProfilePage({super.key, required this.email});
+  const ProfilePage({super.key, required this.email, required this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +60,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  email,
+                  name,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 20,
@@ -78,7 +79,9 @@ class ProfilePage extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const CatalogPage()),
+                      MaterialPageRoute(
+                        builder: (_) => CatalogPage(operatorName: name),
+                      ),
                     ),
                     icon: const Icon(Icons.storefront_outlined),
                     label: const Text('BUKA KATALOG PRODUK'),

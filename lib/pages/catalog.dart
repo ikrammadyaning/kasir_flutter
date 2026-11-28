@@ -21,7 +21,9 @@ class Product {
 }
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key});
+  const CatalogPage({super.key, this.operatorName = 'Kasir'});
+
+  final String operatorName;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -139,7 +141,7 @@ class _CatalogPageState extends State<CatalogPage> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Selamat pagi, Rani · Shift pagi',
+                              'Selamat pagi, ${widget.operatorName} · Shift pagi',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: .8),
                                 fontSize: 12,
