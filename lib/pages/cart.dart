@@ -1,38 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'catalog.dart';
-
-class CartController extends ChangeNotifier {
-  final Map<Product, int> _items = {};
-
-  Map<Product, int> get items => Map.unmodifiable(_items);
-  int get itemCount => _items.values.fold(0, (sum, count) => sum + count);
-  int get total => _items.entries.fold(
-    0,
-    (sum, entry) => sum + entry.key.price * entry.value,
-  );
-
-  void add(Product product) {
-    _items.update(product, (count) => count + 1, ifAbsent: () => 1);
-    notifyListeners();
-  }
-
-  void remove(Product product) {
-    final count = _items[product];
-    if (count == null) return;
-    if (count <= 1) {
-      _items.remove(product);
-    } else {
-      _items[product] = count - 1;
-    }
-    notifyListeners();
-  }
-}
+import '../providers/cart_provider.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key, required this.cart});
 
-  final CartController cart;
+  final CartProvider cart;
 
   @override
   State<CartPage> createState() => _CartPageState();
@@ -55,12 +29,13 @@ class _CartPageState extends State<CartPage> {
           builder: (context, _) {
             final cart = widget.cart;
             final entries = cart.items.entries.toList();
-            final discount = _discountApplied && cart.total > 0
-                ? (cart.total < 10000 ? cart.total : 10000)
+            final discount = _discountApplied && cart.totalPrice > 0
+                ? (cart.totalPrice < 10000 ? cart.totalPrice : 10000)
                 : 0;
-            final tax = ((cart.total - discount).clamp(0, cart.total) * .1)
-                .round();
-            final grandTotal = cart.total - discount + tax;
+            final tax =
+                ((cart.totalPrice - discount).clamp(0, cart.totalPrice) * .1)
+                    .round();
+            final grandTotal = cart.totalPrice - discount + tax;
 
             return Column(
               children: [
@@ -135,7 +110,7 @@ class _CartPageState extends State<CartPage> {
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: cart.total == 0
+                        onPressed: cart.totalPrice == 0
                             ? null
                             : () => setState(
                                 () => _discountApplied = !_discountApplied,
@@ -263,7 +238,7 @@ class _CartPageState extends State<CartPage> {
                                   _QuantityButton(
                                     icon: Icons.add,
                                     filled: true,
-                                    onTap: () => cart.add(product),
+                                    onTap: () => cart.addToCart(product),
                                   ),
                                 ],
                               ),
@@ -289,7 +264,7 @@ class _CartPageState extends State<CartPage> {
                     children: [
                       _SummaryRow(
                         label: 'Subtotal',
-                        value: _rupiah(cart.total),
+                        value: _rupiah(cart.totalPrice),
                       ),
                       const SizedBox(height: 7),
                       _SummaryRow(

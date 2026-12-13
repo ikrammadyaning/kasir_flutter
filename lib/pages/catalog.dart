@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'cart.dart';
+import '../providers/cart_provider.dart';
 
 class Product {
   const Product(
@@ -31,7 +33,6 @@ class CatalogPage extends StatefulWidget {
 
 class _CatalogPageState extends State<CatalogPage> {
   static const _blue = Color(0xFF3156D8);
-  final CartController _cart = CartController();
   final TextEditingController _search = TextEditingController();
   String _category = 'Semua';
 
@@ -93,7 +94,6 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   void dispose() {
     _search.dispose();
-    _cart.dispose();
     super.dispose();
   }
 
@@ -150,9 +150,8 @@ class _CatalogPageState extends State<CatalogPage> {
                           ],
                         ),
                       ),
-                      ListenableBuilder(
-                        listenable: _cart,
-                        builder: (context, _) => IconButton.filledTonal(
+                      Consumer<CartProvider>(
+                        builder: (context, cart, _) => IconButton.filledTonal(
                           tooltip: 'Buka keranjang',
                           style: IconButton.styleFrom(
                             backgroundColor: Colors.white.withValues(
@@ -163,12 +162,12 @@ class _CatalogPageState extends State<CatalogPage> {
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => CartPage(cart: _cart),
+                              builder: (_) => CartPage(cart: cart),
                             ),
                           ),
                           icon: Badge(
-                            label: Text('${_cart.itemCount}'),
-                            isLabelVisible: _cart.itemCount > 0,
+                            label: Text('${cart.itemCount}'),
+                            isLabelVisible: cart.itemCount > 0,
                             child: const Icon(Icons.shopping_bag_outlined),
                           ),
                         ),
@@ -301,7 +300,19 @@ class _CatalogPageState extends State<CatalogPage> {
                                     borderRadius: BorderRadius.circular(9),
                                   ),
                                 ),
-                                onPressed: () => _cart.add(product),
+                                onPressed: () {
+                                  context.read<CartProvider>().addToCart(
+                                    product,
+                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        '${product.name} ditambahkan ke keranjang',
+                                      ),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
                                 child: const Icon(Icons.add, size: 19),
                               ),
                             ),
@@ -313,9 +324,8 @@ class _CatalogPageState extends State<CatalogPage> {
                 },
               ),
             ),
-            ListenableBuilder(
-              listenable: _cart,
-              builder: (context, _) => Container(
+            Consumer<CartProvider>(
+              builder: (context, cart, _) => Container(
                 margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -349,26 +359,26 @@ class _CatalogPageState extends State<CatalogPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${_cart.itemCount} item',
+                            '${cart.itemCount} item',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF777D8D),
                             ),
                           ),
                           Text(
-                            _rupiah(_cart.total),
+                            _rupiah(cart.totalPrice),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
                     ),
                     FilledButton.icon(
-                      onPressed: _cart.itemCount == 0
+                      onPressed: cart.itemCount == 0
                           ? null
                           : () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => CartPage(cart: _cart),
+                                builder: (_) => CartPage(cart: cart),
                               ),
                             ),
                       icon: const Icon(Icons.arrow_forward, size: 16),
