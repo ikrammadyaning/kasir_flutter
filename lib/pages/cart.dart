@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'catalog.dart';
 import '../providers/cart_provider.dart';
@@ -24,10 +25,8 @@ class _CartPageState extends State<CartPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: widget.cart,
-          builder: (context, _) {
-            final cart = widget.cart;
+        child: Consumer<CartProvider>(
+          builder: (context, cart, _) {
             final entries = cart.items.entries.toList();
             final discount = _discountApplied && cart.totalPrice > 0
                 ? (cart.totalPrice < 10000 ? cart.totalPrice : 10000)
@@ -223,7 +222,8 @@ class _CartPageState extends State<CartPage> {
                                   const SizedBox(width: 7),
                                   _QuantityButton(
                                     icon: Icons.remove,
-                                    onTap: () => cart.remove(product),
+                                    onTap: () =>
+                                        cart.decrementQuantity(product.name),
                                   ),
                                   SizedBox(
                                     width: 24,
@@ -238,7 +238,8 @@ class _CartPageState extends State<CartPage> {
                                   _QuantityButton(
                                     icon: Icons.add,
                                     filled: true,
-                                    onTap: () => cart.addToCart(product),
+                                    onTap: () =>
+                                        cart.incrementQuantity(product.name),
                                   ),
                                 ],
                               ),
